@@ -1,0 +1,99 @@
+"""Constantes y configuración compartida para creacion_dataset.py y entrenamiento.py.
+
+Centraliza los valores que en la libreta original (Clasificacion.ipynb) se
+definían al inicio. No importa PyTorch ni TensorFlow para mantener el script
+de creación del dataset ligero.
+"""
+
+import hashlib
+import os
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+
+# ============ SEMILLAS ============
+SEED = 18062026
+SPLIT_SEED = 4
+
+# ============ LENGUAS ============
+LANGUAGES = ['maya', 'nahuatl', 'zapoteco']
+LANGUAGES.sort(key=str.lower)
+NUM_CLASSES = len(LANGUAGES)
+USED_MODEL = 'MobileNetV2'
+
+# ============ CONFIGURACIÓN DEL AUDIO ============
+AUDIO_LENGTH = 5  # segundos
+SR = 16000  # sample rate
+VAD_THRESHOLD = 0.15
+RMS_THRESHOLD = 0.005
+
+# ============ IMÁGENES / ENTRENAMIENTO ============
+IMG_SIZE = (224, 224)
+BATCH_SIZE = 32
+MAX_IMAGES_PER_CLASS = 1731
+INITIAL_LR = 1e-3
+FINE_TUNE_LR = 1e-5
+MIN_LR = 1e-7
+EPOCHS_PHASE1 = 20
+EPOCHS_PHASE2 = 10
+WARMUP_EPOCHS = 3
+EARLY_STOP_PATIENCE = 8
+REDUCE_LR_PATIENCE = 4
+REDUCE_LR_FACTOR = 0.5
+LABEL_SMOOTHING = 0.1
+HEAD_L2 = 5e-4  # regularización l2 del Dense(128) de la cabeza (5e-4)
+
+# ============ FILTRO DE CALIDAD ============
+USE_CLEAN_FILTER = True
+CLEAN_CSV_PATH = os.path.join(BASE_DIR, 'helpers', 'audio_quality.csv')
+
+# ============ RUTAS DE AUDIO Y ESPECTROGRAMAS ============
+AUDIO_ROOT = os.path.join(BASE_DIR, 'Dataset', 'Audios v2')
+FIRST_FOLDER = os.path.join(AUDIO_ROOT, 'Maya')
+SECOND_FOLDER = os.path.join(AUDIO_ROOT, 'Nahuatl')
+THIRD_FOLDER = os.path.join(AUDIO_ROOT, 'Zapoteco')
+FOLDER_PATH_LIST = [FIRST_FOLDER, SECOND_FOLDER, THIRD_FOLDER]
+
+SPECTROGRAM_DIRS = [
+    os.path.join(BASE_DIR, 'spectrograms', 'Maya'),
+    os.path.join(BASE_DIR, 'spectrograms', 'Nahuatl'),
+    os.path.join(BASE_DIR, 'spectrograms', 'Zapoteco'),
+]
+
+WAV_SOURCE_DIRS = list(zip(FOLDER_PATH_LIST, SPECTROGRAM_DIRS))
+
+# ============ RUTAS DE SALIDA ============
+CSV_LOG_PATH = os.path.join(BASE_DIR, 'log.csv')
+SPLIT_BASE_DIR = os.path.join(BASE_DIR, 'CNN1')
+TRAIN_DIR = os.path.join(SPLIT_BASE_DIR, 'train')
+VAL_DIR = os.path.join(SPLIT_BASE_DIR, 'validation')
+MODEL_OUTPUT = os.path.join(BASE_DIR, 'MobileNetV2.pth')
+PLOT_PHASE1_PATH = os.path.join(BASE_DIR, 'curvas_fase1.png')
+PLOT_PHASE2_PATH = os.path.join(BASE_DIR, 'curvas_fase2.png')
+
+# ============ LOG DEL EXPERIMENTO ============
+LOG_COLUMNS = [
+    'ID_Exp', 'Hash', 'Languages', 'Model', 'Audio_Length',
+    'Image_Amount', 'Parameters', 'Results', 'Split_Seed',
+    'hasSilence', 'Audio_Folders_Used', 'Notes'
+]
+
+HAS_SILENCE = False
+
+
+def compute_parameters():
+    return {
+        'batch_size': BATCH_SIZE,
+        'frequency': SR,
+        'learning_rate': INITIAL_LR
+    }
+
+
+def compute_experiment_hash(languages=None):
+    """Reproduce el hash MD5 de la libreta original (usa MAX_IMAGES_PER_CLASS)."""
+    langs = languages if languages is not None else LANGUAGES
+    image_amount = {lang: MAX_IMAGES_PER_CLASS for lang in langs}
+    raw = (
+        f"{langs},{USED_MODEL},{AUDIO_LENGTH},{image_amount}."
+        f"{compute_parameters()},{SPLIT_SEED},{HAS_SILENCE}"
+    ).encode()
+    return hashlib.md5(raw).hexdigest()
