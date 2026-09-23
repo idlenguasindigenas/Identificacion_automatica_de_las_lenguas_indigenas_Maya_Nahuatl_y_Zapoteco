@@ -2,3 +2,5 @@
 /Modelos/__pycache__/
 /Modelos/spectrograms/
 /Modelos/CNN1/
+/Modelos/entrenamiento/.venv/
+/Modelos/entrenamiento/__pycache__/

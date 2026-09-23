@@ -16,8 +16,12 @@ Requiere los splits generados por creacion_dataset.py (CNN1/train, CNN1/validati
 Dispositivo detectado automáticamente:
   torch-directml (GPU AMD en Windows) -> CUDA/ROCm -> CPU.
 
+Este script vive en un ambiente virtual aislado (Modelos/entrenamiento/.venv)
+para poder fijar las versiones de torch-directml/torch/torchvision sin
+contaminar el resto del proyecto.
+
 Ejecución:
-    python entrenamiento.py
+    & Modelos\entrenamiento\.venv\Scripts\python.exe Modelos\entrenamiento\entrenamiento.py
 """
 
 import json
@@ -41,8 +45,8 @@ from sklearn.metrics import (
     classification_report, confusion_matrix,
 )
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, BASE_DIR)
+MODELOS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, MODELOS_DIR)
 
 from configuraciones import (
     BATCH_SIZE, CSV_LOG_PATH, EPOCHS_PHASE1, EPOCHS_PHASE2, FINE_TUNE_LR,
@@ -134,19 +138,19 @@ def build_loaders():
 
 
 def read_image_amount():
-    """Lee effective_max del metadata de creacion_dataset.py; si falta, lo estima."""
+    """Lee el tope de clips por lengua guardado por graficacion.py; si falta, lo estima."""
     metadata_path = os.path.abspath(os.path.join(TRAIN_DIR, '..', 'metadata.json'))
     if os.path.exists(metadata_path):
         with open(metadata_path, encoding='utf-8') as f:
-            effective_max = json.load(f)['effective_max']
-        return {lang: effective_max for lang in LANGUAGES}
-
-    counts = {cls: 0 for cls in range(NUM_CLASSES)}
+            meta = json.load(f)
+        if 'language_limit' in meta:
+            return {lang: meta['language_limit'] for lang in LANGUAGES}
+    counts = {lang: 0 for lang in LANGUAGES}
     for root, _dirs, files in os.walk(TRAIN_DIR):
         label = os.path.basename(root)
-        if label.isdigit() and int(label) in counts:
-            counts[int(label)] += len([f for f in files if f.lower().endswith('.png')])
-    return {lang: counts[i] for i, lang in enumerate(LANGUAGES)}
+        if label in counts:
+            counts[label] += len([f for f in files if f.lower().endswith('.png')])
+    return counts
 
 
 # ============ MODELO (solo MobileNetV2) ============
@@ -158,7 +162,7 @@ class MobileNetV2Classifier(nn.Module):
         super().__init__()
         base = models.mobilenet_v2(weights=models.MobileNet_V2_Weights.IMAGENET1K_V1)
         self.features = base.features
-        self.avgpool = base.avgpool
+        self.avgpool = nn.AdaptiveAvgPool2d(1)
         self.head = nn.Sequential(
             nn.Linear(1280, 128),
             nn.BatchNorm1d(128),
@@ -312,6 +316,29 @@ def save_curves(history, phase_name):
     print(f"Curvas guardadas en: {out_path}")
 
 
+def save_confusion_matrix(y_true, y_pred, plot_path):
+    cm = confusion_matrix(y_true, y_pred)
+    fig, ax = plt.subplots(figsize=(7, 6))
+    im = ax.imshow(cm, interpolation='nearest', cmap=plt.cm.Blues)
+    ax.set_title('Matriz de confusión (validación)')
+    ax.set_xlabel('Predicción')
+    ax.set_ylabel('Real')
+    ax.set_xticks(range(NUM_CLASSES))
+    ax.set_yticks(range(NUM_CLASSES))
+    ax.set_xticklabels(LANGUAGES)
+    ax.set_yticklabels(LANGUAGES)
+    thresh = cm.max() / 2
+    for i in range(NUM_CLASSES):
+        for j in range(NUM_CLASSES):
+            ax.text(j, i, f'{cm[i, j]}', ha='center', va='center',
+                    color='white' if cm[i, j] > thresh else 'black')
+    fig.colorbar(im, ax=ax)
+    fig.tight_layout()
+    fig.savefig(plot_path, dpi=150)
+    plt.close(fig)
+    print(f"Matriz de confusión guardada en: {plot_path}")
+
+
 # ============ SALIDAS ============
 def save_model(model, val_metrics):
     payload = {
@@ -400,6 +427,11 @@ def main():
                                 target_names=LANGUAGES, digits=4))
     print("Confusion matrix:")
     print(confusion_matrix(final['y_true'], final['y_pred']))
+
+    save_confusion_matrix(
+        final['y_true'], final['y_pred'],
+        os.path.join(os.path.dirname(os.path.abspath(__file__)), 'matriz_confusion.png'),
+    )
 
     save_model(model, final)
     log_experiment(final, image_amount)

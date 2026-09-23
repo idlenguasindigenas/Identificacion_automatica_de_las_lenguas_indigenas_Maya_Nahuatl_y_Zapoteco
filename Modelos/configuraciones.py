@@ -14,6 +14,25 @@ BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 SEED = 18062026
 SPLIT_SEED = 4
 
+# ============ LÍMITES DE BALANCEO Y PARTICIONADO ============
+# Modo para calcular el límite de clips por fuente sobre todas las fuentes:
+# 'median' (robusto a outliers) o 'mean'. También puede ser un int fijo.
+SOURCE_LIMIT_MODE = 'median'
+# Proporciones de la partición train / validation / test.
+SPLIT_RATIOS = {'train': 0.6, 'val': 0.2, 'test': 0.2}
+
+# Fuentes mal ubicadas que deben ignorarse al construir el dataset.
+# (grabaciones de Nahuatl que por error de organización quedaron en Zapoteco).
+EXCLUDED_SOURCES = {
+    'zapoteco': [
+        'NAWA001R002I001', 'NAWA001R004I001', 'NAWA001R013I001',
+        'NAWA001R014I001(chacado)', 'NAWA001R017I001', 'NGU001R011I001',
+        'NHP001R006I001', 'NHP001R006I002', 'NHP001R006I003',
+        'NHP001R006I004', 'NHW001R036I001', 'NLV001R085I001',
+        'NLV001R086I001',
+    ],
+}
+
 # ============ LENGUAS ============
 LANGUAGES = ['maya', 'nahuatl', 'zapoteco']
 LANGUAGES.sort(key=str.lower)
@@ -29,7 +48,7 @@ RMS_THRESHOLD = 0.005
 # ============ IMÁGENES / ENTRENAMIENTO ============
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 32
-#MAX_IMAGES_PER_CLASS = 1731
+MAX_IMAGES_PER_CLASS = 1731
 INITIAL_LR = 1e-3
 FINE_TUNE_LR = 1e-5
 MIN_LR = 1e-7
@@ -57,7 +76,7 @@ SPECTROGRAM_DIRS = [
     os.path.join(BASE_DIR, 'spectrograms', 'Maya'),
     os.path.join(BASE_DIR, 'spectrograms', 'Nahuatl'),
     os.path.join(BASE_DIR, 'spectrograms', 'Zapoteco'),
-]
+]  # obsoletos tras la reescritura de graficacion.py (los espectrogramas van directo a CNN1).
 
 # ============ RECORTADO DE AUDIOS (trozado.py) ============
 AUDIOS_RAW_DIR = os.path.join(AUDIO_ROOT, 'audios')
@@ -74,6 +93,7 @@ CSV_LOG_PATH = os.path.join(BASE_DIR, 'log.csv')
 SPLIT_BASE_DIR = os.path.join(BASE_DIR, 'CNN1')
 TRAIN_DIR = os.path.join(SPLIT_BASE_DIR, 'train')
 VAL_DIR = os.path.join(SPLIT_BASE_DIR, 'validation')
+TEST_DIR = os.path.join(SPLIT_BASE_DIR, 'test')
 MODEL_OUTPUT = os.path.join(BASE_DIR, 'MobileNetV2.pth')
 PLOT_PHASE1_PATH = os.path.join(BASE_DIR, 'curvas_fase1.png')
 PLOT_PHASE2_PATH = os.path.join(BASE_DIR, 'curvas_fase2.png')
