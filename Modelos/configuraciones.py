@@ -29,7 +29,7 @@ RMS_THRESHOLD = 0.005
 # ============ IMÁGENES / ENTRENAMIENTO ============
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 32
-MAX_IMAGES_PER_CLASS = 1731
+#MAX_IMAGES_PER_CLASS = 1731
 INITIAL_LR = 1e-3
 FINE_TUNE_LR = 1e-5
 MIN_LR = 1e-7
@@ -43,11 +43,11 @@ LABEL_SMOOTHING = 0.1
 HEAD_L2 = 5e-4  # regularización l2 del Dense(128) de la cabeza (5e-4)
 
 # ============ FILTRO DE CALIDAD ============
-USE_CLEAN_FILTER = True
+USE_CLEAN_FILTER = False
 CLEAN_CSV_PATH = os.path.join(BASE_DIR, 'helpers', 'audio_quality.csv')
 
 # ============ RUTAS DE AUDIO Y ESPECTROGRAMAS ============
-AUDIO_ROOT = os.path.join(BASE_DIR, 'Dataset', 'Audios v2')
+AUDIO_ROOT = os.path.join(BASE_DIR, 'Dataset', 'Audios v3')
 FIRST_FOLDER = os.path.join(AUDIO_ROOT, 'Maya')
 SECOND_FOLDER = os.path.join(AUDIO_ROOT, 'Nahuatl')
 THIRD_FOLDER = os.path.join(AUDIO_ROOT, 'Zapoteco')
@@ -58,6 +58,14 @@ SPECTROGRAM_DIRS = [
     os.path.join(BASE_DIR, 'spectrograms', 'Nahuatl'),
     os.path.join(BASE_DIR, 'spectrograms', 'Zapoteco'),
 ]
+
+# ============ RECORTADO DE AUDIOS (trozado.py) ============
+AUDIOS_RAW_DIR = os.path.join(AUDIO_ROOT, 'audios')
+CLIPS_OUTPUT_DIR = os.path.join(AUDIO_ROOT, 'Audios recortados')
+CLIP_SR = SR  # 16000 Hz mono
+VAD_TOP_DB = 44  # muy permisivo; igual que helpers/remove_silence.py
+MIN_VAD_RATIO = 0.05  # descarta solo ventanas casi silenciosas
+KEEP_PARTIAL_TAIL = False  # el sobrante < AUDIO_LENGTH se descarta
 
 WAV_SOURCE_DIRS = list(zip(FOLDER_PATH_LIST, SPECTROGRAM_DIRS))
 
