@@ -53,7 +53,7 @@ from configuraciones import (
     FOLDER_PATH_LIST, HAS_SILENCE, HEAD_L2, IMG_SIZE, INITIAL_LR, LABEL_SMOOTHING,
     LANGUAGES, LOG_COLUMNS, MIN_LR, MODEL_OUTPUT, NUM_CLASSES, PLOT_PHASE1_PATH,
     PLOT_PHASE2_PATH, REDUCE_LR_FACTOR, REDUCE_LR_PATIENCE, SEED, SPLIT_SEED,
-    TRAIN_DIR, USED_MODEL, VAL_DIR, WARMUP_EPOCHS, AUDIO_LENGTH,
+    TEST_DIR, TRAIN_DIR, USED_MODEL, VAL_DIR, WARMUP_EPOCHS, AUDIO_LENGTH,
     compute_experiment_hash, compute_parameters,
     EARLY_STOP_PATIENCE,
 )
@@ -113,9 +113,9 @@ def collate_augment(batch):
 
 # ============ DATASET ============
 def build_loaders():
-    if not (os.path.isdir(TRAIN_DIR) and os.path.isdir(VAL_DIR)):
+    if not all(os.path.isdir(path) for path in (TRAIN_DIR, VAL_DIR, TEST_DIR)):
         raise FileNotFoundError(
-            f"No se encontraron los splits en {TRAIN_DIR} / {VAL_DIR}. "
+            f"No se encontraron los splits en {TRAIN_DIR} / {VAL_DIR} / {TEST_DIR}. "
             "Ejecuta primero: python creacion_dataset.py"
         )
     transform = transforms.Compose([
@@ -124,7 +124,23 @@ def build_loaders():
     ])
     train_ds = datasets.ImageFolder(TRAIN_DIR, transform=transform)
     val_ds = datasets.ImageFolder(VAL_DIR, transform=transform)
-    print(f"Train samples: {len(train_ds)} | Val samples: {len(val_ds)}")
+    test_ds = datasets.ImageFolder(TEST_DIR, transform=transform)
+
+    expected_class_to_idx = {
+        language: index for index, language in enumerate(LANGUAGES)
+    }
+    if any(
+        dataset.class_to_idx != expected_class_to_idx
+        for dataset in (train_ds, val_ds, test_ds)
+    ):
+        raise ValueError(
+            "Las clases de train, validation y test deben coincidir con LANGUAGES."
+        )
+
+    print(
+        f"Train samples: {len(train_ds)} | Val samples: {len(val_ds)} | "
+        f"Test samples: {len(test_ds)}"
+    )
     print(f"Clases (orden de carpeta): {train_ds.classes} -> {train_ds.class_to_idx}")
 
     train_loader = DataLoader(
@@ -134,7 +150,10 @@ def build_loaders():
     val_loader = DataLoader(
         val_ds, batch_size=BATCH_SIZE, shuffle=False, num_workers=2,
     )
-    return train_loader, val_loader
+    test_loader = DataLoader(
+        test_ds, batch_size=BATCH_SIZE, shuffle=False, num_workers=2,
+    )
+    return train_loader, val_loader, test_loader
 
 
 def read_image_amount():
@@ -317,10 +336,10 @@ def save_curves(history, phase_name):
 
 
 def save_confusion_matrix(y_true, y_pred, plot_path):
-    cm = confusion_matrix(y_true, y_pred)
+    cm = confusion_matrix(y_true, y_pred, labels=range(NUM_CLASSES))
     fig, ax = plt.subplots(figsize=(7, 6))
     im = ax.imshow(cm, interpolation='nearest', cmap=plt.cm.Blues)
-    ax.set_title('Matriz de confusión (validación)')
+    ax.set_title('Matriz de confusión (test)')
     ax.set_xlabel('Predicción')
     ax.set_ylabel('Real')
     ax.set_xticks(range(NUM_CLASSES))
@@ -340,30 +359,30 @@ def save_confusion_matrix(y_true, y_pred, plot_path):
 
 
 # ============ SALIDAS ============
-def save_model(model, val_metrics):
+def save_model(model, test_metrics):
     payload = {
         'model_state_dict': {k: v.cpu() for k, v in model.state_dict().items()},
         'class_names': LANGUAGES,
         'image_size': IMG_SIZE,
         'model': USED_MODEL,
         'results': {
-            'accuracy': val_metrics['acc'],
-            'recall': val_metrics['recall'],
-            'precision': val_metrics['precision'],
-            'f1': val_metrics['f1'],
-            'val_loss': val_metrics['loss'],
+            'accuracy': test_metrics['acc'],
+            'recall': test_metrics['recall'],
+            'precision': test_metrics['precision'],
+            'f1': test_metrics['f1'],
+            'test_loss': test_metrics['loss'],
         },
     }
     torch.save(payload, MODEL_OUTPUT)
     print(f"Model saved to {MODEL_OUTPUT}")
 
 
-def log_experiment(val_metrics, image_amount):
+def log_experiment(test_metrics, image_amount):
     results_str = (
-        f"Accuracy: {val_metrics['acc']:.4f} "
-        f"Recall: {val_metrics['recall']:.4f} "
-        f"Precision: {val_metrics['precision']:.4f} "
-        f"F1: {val_metrics['f1']:.4f}"
+        f"Accuracy: {test_metrics['acc']:.4f} "
+        f"Recall: {test_metrics['recall']:.4f} "
+        f"Precision: {test_metrics['precision']:.4f} "
+        f"F1: {test_metrics['f1']:.4f}"
     )
     new_exp = {
         'ID_Exp': f"EXP{len(pd.read_csv(CSV_LOG_PATH)) if os.path.exists(CSV_LOG_PATH) and os.path.getsize(CSV_LOG_PATH) > 0 else 0}",
@@ -392,7 +411,7 @@ def log_experiment(val_metrics, image_amount):
 def main():
     print("Cargando splits...")
     image_amount = read_image_amount()
-    train_loader, val_loader = build_loaders()
+    train_loader, val_loader, test_loader = build_loaders()
 
     print("Construyendo MobileNetV2...")
     model = build_model()
@@ -416,25 +435,33 @@ def main():
     history2, _ = run_phase(model, train_loader, val_loader, FINE_TUNE_LR,
                             EPOCHS_PHASE2, 'Fase 2')
 
-    print("Evaluación final sobre validación...")
-    criterion = nn.CrossEntropyLoss(label_smoothing=LABEL_SMOOTHING)
-    final = evaluate(model, val_loader, criterion)
+    print("Evaluación final sobre test...")
+    criterion = nn.CrossEntropyLoss()
+    test_metrics = evaluate(model, test_loader, criterion)
     print(
-        f"Accuracy: {final['acc']:.4f} | Recall: {final['recall']:.4f} "
-        f"| Precision: {final['precision']:.4f} | F1: {final['f1']:.4f}"
+        f"Accuracy: {test_metrics['acc']:.4f} | Recall: {test_metrics['recall']:.4f} "
+        f"| Precision: {test_metrics['precision']:.4f} | F1: {test_metrics['f1']:.4f}"
     )
-    print(classification_report(final['y_true'], final['y_pred'],
-                                target_names=LANGUAGES, digits=4))
-    print("Confusion matrix:")
-    print(confusion_matrix(final['y_true'], final['y_pred']))
+    labels = range(NUM_CLASSES)
+    print(classification_report(
+        test_metrics['y_true'], test_metrics['y_pred'], labels=labels,
+        target_names=LANGUAGES, digits=4, zero_division=0,
+    ))
+    print("Confusion matrix (test):")
+    print(confusion_matrix(
+        test_metrics['y_true'], test_metrics['y_pred'], labels=labels,
+    ))
 
     save_confusion_matrix(
-        final['y_true'], final['y_pred'],
-        os.path.join(os.path.dirname(os.path.abspath(__file__)), 'matriz_confusion.png'),
+        test_metrics['y_true'], test_metrics['y_pred'],
+        os.path.join(
+            os.path.dirname(os.path.abspath(__file__)),
+            'matriz_confusion_test.png',
+        ),
     )
 
-    save_model(model, final)
-    log_experiment(final, image_amount)
+    save_model(model, test_metrics)
+    log_experiment(test_metrics, image_amount)
 
 
 if __name__ == '__main__':
