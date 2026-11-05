@@ -34,7 +34,7 @@ EXCLUDED_SOURCES = {
 }
 
 # ============ LENGUAS ============
-LANGUAGES = ['maya', 'nahuatl', 'zapoteco']
+LANGUAGES = ['maya', 'nahuatl', 'zapoteco', 'espanol']
 LANGUAGES.sort(key=str.lower)
 NUM_CLASSES = len(LANGUAGES)
 USED_MODEL = 'MobileNetV2'
@@ -48,7 +48,7 @@ RMS_THRESHOLD = 0.005
 # ============ IMÁGENES / ENTRENAMIENTO ============
 IMG_SIZE = (224, 224)
 BATCH_SIZE = 32
-MAX_IMAGES_PER_CLASS = 1731
+MAX_IMAGES_PER_CLASS = 968
 INITIAL_LR = 1e-3
 FINE_TUNE_LR = 1e-5
 MIN_LR = 1e-7
@@ -66,16 +66,18 @@ USE_CLEAN_FILTER = False
 CLEAN_CSV_PATH = os.path.join(BASE_DIR, 'helpers', 'audio_quality.csv')
 
 # ============ RUTAS DE AUDIO Y ESPECTROGRAMAS ============
-AUDIO_ROOT = os.path.join(BASE_DIR, 'Dataset', 'Audios v3')
+AUDIO_ROOT = os.path.join(BASE_DIR, 'Dataset', 'Audios v4')
 FIRST_FOLDER = os.path.join(AUDIO_ROOT, 'Maya')
 SECOND_FOLDER = os.path.join(AUDIO_ROOT, 'Nahuatl')
 THIRD_FOLDER = os.path.join(AUDIO_ROOT, 'Zapoteco')
-FOLDER_PATH_LIST = [FIRST_FOLDER, SECOND_FOLDER, THIRD_FOLDER]
+FORTH_FOLDER = os.path.join(AUDIO_ROOT, 'Espanol')
+FOLDER_PATH_LIST = [FIRST_FOLDER, SECOND_FOLDER, THIRD_FOLDER, FORTH_FOLDER]
 
 SPECTROGRAM_DIRS = [
     os.path.join(BASE_DIR, 'spectrograms', 'Maya'),
     os.path.join(BASE_DIR, 'spectrograms', 'Nahuatl'),
     os.path.join(BASE_DIR, 'spectrograms', 'Zapoteco'),
+    os.path.join(BASE_DIR, 'spectrograms', 'Espanol'),
 ]  # obsoletos tras la reescritura de graficacion.py (los espectrogramas van directo a CNN1).
 
 # ============ RECORTADO DE AUDIOS (trozado.py) ============

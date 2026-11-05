@@ -1,6 +1,6 @@
 """Creación del dataset balanceado de espectrogramas y de la partición train/validation/test.
 
-Los clips de 5s están organizados en Dataset/Audios v3/Audios recortados/{lengua}/{fuente}/*.wav.
+Los clips de 5s están organizados en Dataset/Audios v4/Audios recortados/{lengua}/{fuente}/*.wav.
 El flujo es:
 
   1. Escanea los clips y aplica las exclusiones de configuraciones.EXCLUDED_SOURCES.

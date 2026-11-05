@@ -11,12 +11,26 @@ import configuraciones as cfg
 FRAME_LENGTH = 2048
 HOP_LENGTH = 512
 
+SPEAKER_GROUPED_LANGUAGES = {'espanol'}
+SPEAKER_PATTERN = re.compile(r'(?:^|_)([FM])_(\d+)')
+
 
 def clean_stem(filename):
     stem = os.path.splitext(os.path.basename(filename))[0]
     stem = re.sub(r'\s*\(checado\)$', '', stem, flags=re.IGNORECASE)
     stem = re.sub(r'[\\/:*?"<>|]+', '_', stem)
     return stem
+
+
+def speaker_id(filename):
+    match = SPEAKER_PATTERN.search(clean_stem(filename))
+    return f'{match.group(1)}_{match.group(2)}' if match else None
+
+
+def output_group(lang_name, filename):
+    if lang_name.lower() in SPEAKER_GROUPED_LANGUAGES:
+        return speaker_id(filename) or clean_stem(filename)
+    return clean_stem(filename)
 
 
 def process_audio(input_path, output_dir, clip_length, sr, top_db, min_vad_ratio):
@@ -79,7 +93,7 @@ def main():
             input_path = os.path.join(lang_dir, filename)
             if not os.path.isfile(input_path) or not filename.lower().endswith('.wav'):
                 continue
-            output_dir = os.path.join(output_root, lang_name, clean_stem(filename))
+            output_dir = os.path.join(output_root, lang_name, output_group(lang_name, filename))
             try:
                 saved, discarded = process_audio(
                     input_path,

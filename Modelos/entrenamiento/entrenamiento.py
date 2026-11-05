@@ -1,4 +1,4 @@
-"""Entrenamiento del clasificador de lenguas (Maya/Nahuatl/Zapoteco) con MobileNetV2.
+"""Entrenamiento del clasificador de lenguas (Maya/Nahuatl/Zapoteco/Español) con MobileNetV2.
 
 Migración a PyTorch de la sección "Construcción del modelo: MobileNetV2"
 de Clasificacion.ipynb. Únicamente MobileNetV2, en dos fases:
@@ -11,7 +11,7 @@ Se replican los callbacks de la libreta:
   - ReduceLROnPlateau (factor 0.5, patience 4, min_lr 1e-7)
   - EarlyStopping (patience 8) restaurando los mejores pesos
 
-Requiere los splits generados por creacion_dataset.py (CNN1/train, CNN1/validation).
+Requiere los splits generados por graficacion.py (CNN1/train, CNN1/validation).
 
 Dispositivo detectado automáticamente:
   torch-directml (GPU AMD en Windows) -> CUDA/ROCm -> CPU.
