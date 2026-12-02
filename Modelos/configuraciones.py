@@ -37,7 +37,7 @@ EXCLUDED_SOURCES = {
 LANGUAGES = ['maya', 'nahuatl', 'zapoteco', 'espanol']
 LANGUAGES.sort(key=str.lower)
 NUM_CLASSES = len(LANGUAGES)
-USED_MODEL = 'MobileNetV2'
+USED_MODEL = 'MobileNetV3_small'
 
 # ============ CONFIGURACIÓN DEL AUDIO ============
 AUDIO_LENGTH = 5  # segundos
@@ -96,9 +96,9 @@ SPLIT_BASE_DIR = os.path.join(BASE_DIR, 'CNN1')
 TRAIN_DIR = os.path.join(SPLIT_BASE_DIR, 'train')
 VAL_DIR = os.path.join(SPLIT_BASE_DIR, 'validation')
 TEST_DIR = os.path.join(SPLIT_BASE_DIR, 'test')
-MODEL_OUTPUT = os.path.join(BASE_DIR, 'MobileNetV2.pth')
-PLOT_PHASE1_PATH = os.path.join(BASE_DIR, 'curvas_fase1.png')
-PLOT_PHASE2_PATH = os.path.join(BASE_DIR, 'curvas_fase2.png')
+MODEL_OUTPUT = os.path.join(BASE_DIR, 'MobileNetV3_small.pth')
+PLOT_PHASE1_PATH = os.path.join(BASE_DIR, 'curvas_fase1_v3_small.png')
+PLOT_PHASE2_PATH = os.path.join(BASE_DIR, 'curvas_fase2_v3_small.png')
 
 # ============ LOG DEL EXPERIMENTO ============
 LOG_COLUMNS = [
