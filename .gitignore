@@ -1,4 +1,5 @@
 /Modelos/Dataset/
+/Modelos/audios/
 /Modelos/__pycache__/
 /Modelos/spectrograms/
 /Modelos/particiones/
@@ -6,4 +7,3 @@
 /Modelos/entrenamiento/.venv/
 /Modelos/entrenamiento/__pycache__/
 /prototipos/HablaIA/android/.gradle/
-/Modelos/graficacion/
