@@ -34,12 +34,12 @@ import librosa
 import librosa.display
 from PIL import Image
 
-BASE_DIR = os.path.dirname(os.path.abspath(__file__))
-sys.path.insert(0, BASE_DIR)
+MODELOS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, MODELOS_DIR)
 
 from configuraciones import (
-    CLEAN_CSV_PATH, CLIPS_OUTPUT_DIR, EXCLUDED_SOURCES, IMG_SIZE, LANGUAGES,
-    SPLIT_BASE_DIR, SPLIT_RATIOS, SPLIT_SEED, SOURCE_LIMIT_MODE, SR,
+    BALANCE_MODE, CLEAN_CSV_PATH, CLIPS_OUTPUT_DIR, EXCLUDED_SOURCES, IMG_SIZE,
+    LANGUAGES, SPLIT_BASE_DIR, SPLIT_RATIOS, SPLIT_SEED, SOURCE_LIMIT_MODE, SR,
     TEST_DIR, TRAIN_DIR, USE_CLEAN_FILTER, VAL_DIR,
 )
 
@@ -123,7 +123,13 @@ def scan_clips():
 
 
 def compute_limits(registry):
-    """Límite por fuente y límite por lengua (menor total capeado)."""
+    """Calcula los límites de balanceo según BALANCE_MODE.
+
+    - 'source_cap': límite por fuente (SOURCE_LIMIT_MODE) y límite por lengua
+      igual al menor total capeado.
+    - 'min_language': límite por lengua igual al total de la lengua con menos
+      recortes; no se aplica tope por fuente.
+    """
     source_counts = {}
     raw_totals = {}
     all_counts = []
@@ -132,6 +138,10 @@ def compute_limits(registry):
         source_counts[lang] = src_counts
         raw_totals[lang] = sum(src_counts.values())
         all_counts.extend(src_counts.values())
+
+    if BALANCE_MODE == 'min_language':
+        limit_lang = min(raw_totals.values()) if raw_totals else 0
+        return None, limit_lang, raw_totals, dict(raw_totals), source_counts
 
     all_counts = sorted(all_counts)
     n = len(all_counts)
@@ -151,8 +161,44 @@ def compute_limits(registry):
 
 
 # ============ MUESTREO Y PARTICIONADO ============
+def sample_balanced_by_source(registry, limit_lang, seed):
+    """Selecciona limit_lang clips por lengua en round-robin aleatorio por fuente.
+
+    Para cada lengua se barajan los clips de cada fuente y se van tomando de a
+    uno por fuente (en orden aleatorio cada vuelta) hasta alcanzar el límite,
+    de modo que todas las fuentes aporten una cantidad similar de clips.
+    """
+    rng = np.random.default_rng(seed)
+    selected = {}
+    for lang, sources in registry.items():
+        queues = {}
+        for src in sorted(sources):
+            clips = np.array(sources[src], dtype=object)
+            rng.shuffle(clips)
+            queues[src] = clips.tolist()
+
+        active = [src for src in sorted(queues) if queues[src]]
+        next_idx = {src: 0 for src in queues}
+        chosen = []
+        while len(chosen) < limit_lang and active:
+            order = list(active)
+            rng.shuffle(order)
+            for src in order:
+                if len(chosen) >= limit_lang:
+                    break
+                chosen.append((src, queues[src][next_idx[src]]))
+                next_idx[src] += 1
+                if next_idx[src] >= len(queues[src]):
+                    active.remove(src)
+        selected[lang] = chosen
+    return selected
+
+
 def sample_selected_clips(registry, limit_source, limit_lang, seed):
     """Selecciona hasta limit_lang clips por lengua aleatorizados con la semilla."""
+    if BALANCE_MODE == 'min_language':
+        return sample_balanced_by_source(registry, limit_lang, seed)
+
     rng = np.random.default_rng(seed)
     selected = {}
     for lang, sources in registry.items():
@@ -286,13 +332,18 @@ def build_splits(dry_run=False, force=False):
         print(f'  {lang}: {len(sources)} fuentes, {total} clips')
 
     print('\n=== 2. Límites de balanceo ===')
+    print(f'  Modo de balanceo: {BALANCE_MODE}')
     limit_source, limit_lang, raw_totals, capped_totals, source_counts = compute_limits(registry)
     all_counts = sorted(c for m in source_counts.values() for c in m.values())
     print(f'  Fuentes globales: {len(all_counts)}')
     print(f'  Mediana clips/fuente: {int(np.median(all_counts))} | Promedio: {np.mean(all_counts):.2f}')
-    print(f'  Límite por fuente ({SOURCE_LIMIT_MODE}): {limit_source}')
-    for lang in LANGUAGES:
-        print(f'    {lang}: raw={raw_totals[lang]}, capeado={capped_totals[lang]}')
+    if BALANCE_MODE == 'min_language':
+        for lang in LANGUAGES:
+            print(f'    {lang}: raw={raw_totals[lang]}')
+    else:
+        print(f'  Límite por fuente ({SOURCE_LIMIT_MODE}): {limit_source}')
+        for lang in LANGUAGES:
+            print(f'    {lang}: raw={raw_totals[lang]}, capeado={capped_totals[lang]}')
     print(f'  Límite por lengua: {limit_lang}')
 
     print('\n=== 3. Muestreo con semilla ===')
@@ -323,6 +374,7 @@ def build_splits(dry_run=False, force=False):
     metadata = {
         'languages': LANGUAGES,
         'split_seed': SPLIT_SEED,
+        'balance_mode': BALANCE_MODE,
         'source_limit_mode': SOURCE_LIMIT_MODE,
         'source_limit': limit_source,
         'language_limit': limit_lang,

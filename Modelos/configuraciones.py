@@ -18,6 +18,13 @@ SPLIT_SEED = 4
 # Modo para calcular el límite de clips por fuente sobre todas las fuentes:
 # 'median' (robusto a outliers) o 'mean'. También puede ser un int fijo.
 SOURCE_LIMIT_MODE = 'median'
+# Estrategia de balanceo de clips por lengua:
+#   'source_cap'   -> limita clips por fuente (SOURCE_LIMIT_MODE) y toma el
+#                     menor total capeado como límite por lengua.
+#   'min_language' -> toma el total de la lengua con menos recortes como límite
+#                     y reparte el resto en round-robin aleatorio por fuente,
+#                     de modo que cada fuente aporte una cantidad similar.
+BALANCE_MODE = 'min_language'
 # Proporciones de la partición train / validation / test.
 SPLIT_RATIOS = {'train': 0.6, 'val': 0.2, 'test': 0.2}
 
@@ -90,14 +97,14 @@ SPLIT_BASE_DIR = os.path.join(BASE_DIR, 'particiones', 'CNN1')
 TRAIN_DIR = os.path.join(SPLIT_BASE_DIR, 'train')
 VAL_DIR = os.path.join(SPLIT_BASE_DIR, 'validation')
 TEST_DIR = os.path.join(SPLIT_BASE_DIR, 'test')
-MODEL_OUTPUT = os.path.join(MODELOS_FINALES_DIR, 'MobileNetV3_small.pth')
-PLOT_PHASE1_PATH = os.path.join(GRAFICOS_DIR, 'curvas_fase1_mobilenetv3_small.png')
-PLOT_PHASE2_PATH = os.path.join(GRAFICOS_DIR, 'curvas_fase2_mobilenetv3_small.png')
+MODEL_OUTPUT = os.path.join(MODELOS_FINALES_DIR, 'Resnet18v2.pth')
+PLOT_PHASE1_PATH = os.path.join(GRAFICOS_DIR, 'curvas_fase1_resnet18v2.png')
+PLOT_PHASE2_PATH = os.path.join(GRAFICOS_DIR, 'curvas_fase2_resnet18v2.png')
 
 # ============ LOG DEL EXPERIMENTO ============
 LOG_COLUMNS = [
     'ID_Exp', 'Hash', 'Languages', 'Model', 'Audio_Length',
-    'Image_Amount', 'Parameters', 'Results', 'Split_Seed',
+    'Image_Amount', 'Train_Images', 'Balance_Mode', 'Parameters', 'Results', 'Split_Seed',
     'hasSilence', 'Audio_Folders_Used', 'Notes'
 ]
 
@@ -112,12 +119,13 @@ def compute_parameters():
     }
 
 
-def compute_experiment_hash(languages=None):
-    """Reproduce el hash MD5 de la libreta original (usa MAX_IMAGES_PER_CLASS)."""
+def compute_experiment_hash(languages=None, image_amount=None):
+    """Hash MD5 del experimento; incluye el balanceo y el límite real de imágenes."""
     langs = languages if languages is not None else LANGUAGES
-    image_amount = {lang: MAX_IMAGES_PER_CLASS for lang in langs}
+    if image_amount is None:
+        image_amount = {lang: MAX_IMAGES_PER_CLASS for lang in langs}
     raw = (
         f"{langs},{USED_MODEL},{AUDIO_LENGTH},{image_amount}."
-        f"{compute_parameters()},{SPLIT_SEED},{HAS_SILENCE}"
+        f"{compute_parameters()},{SPLIT_SEED},{HAS_SILENCE},{BALANCE_MODE}"
     ).encode()
     return hashlib.md5(raw).hexdigest()

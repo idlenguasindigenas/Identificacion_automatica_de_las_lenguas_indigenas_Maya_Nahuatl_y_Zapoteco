@@ -1,0 +1,194 @@
+Usando dispositivo: privateuseone:0 (DirectML)
+Cargando splits...
+Train samples: 5479 | Val samples: 1827 | Test samples: 2234
+Clases (orden de carpeta): ['espanol', 'maya', 'nahuatl', 'zapoteco'] -> {'espanol': 0, 'maya': 1, 'nahuatl': 2, 'zapoteco': 3}
+Construyendo ResNet-18...
+Trainable params: 66,436 / 11,242,948 total
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 1/20 - loss: 1.0539 - acc: 0.6041 - val_loss: 0.7801 - val_acc: 0.8134
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 2/20 - loss: 0.8458 - acc: 0.7529 - val_loss: 0.6886 - val_acc: 0.8500
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 3/20 - loss: 0.7829 - acc: 0.7854 - val_loss: 0.6583 - val_acc: 0.8626
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 4/20 - loss: 0.7546 - acc: 0.8045 - val_loss: 0.6327 - val_acc: 0.8801
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 5/20 - loss: 0.7381 - acc: 0.8087 - val_loss: 0.6200 - val_acc: 0.8856
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 6/20 - loss: 0.7182 - acc: 0.8248 - val_loss: 0.6129 - val_acc: 0.8834
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 7/20 - loss: 0.7148 - acc: 0.8257 - val_loss: 0.6033 - val_acc: 0.8933
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 8/20 - loss: 0.7154 - acc: 0.8279 - val_loss: 0.5914 - val_acc: 0.9004
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 9/20 - loss: 0.6913 - acc: 0.8405 - val_loss: 0.5934 - val_acc: 0.8971
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 10/20 - loss: 0.6928 - acc: 0.8399 - val_loss: 0.5906 - val_acc: 0.8927
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 11/20 - loss: 0.6754 - acc: 0.8469 - val_loss: 0.5827 - val_acc: 0.9015
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 12/20 - loss: 0.6811 - acc: 0.8407 - val_loss: 0.5808 - val_acc: 0.8998
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 13/20 - loss: 0.6763 - acc: 0.8471 - val_loss: 0.5637 - val_acc: 0.9070
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 14/20 - loss: 0.6746 - acc: 0.8463 - val_loss: 0.5653 - val_acc: 0.9130
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 15/20 - loss: 0.6743 - acc: 0.8511 - val_loss: 0.5704 - val_acc: 0.9064
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 16/20 - loss: 0.6588 - acc: 0.8584 - val_loss: 0.5718 - val_acc: 0.9059
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 17/20 - loss: 0.6599 - acc: 0.8569 - val_loss: 0.5596 - val_acc: 0.9141
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 18/20 - loss: 0.6657 - acc: 0.8523 - val_loss: 0.5641 - val_acc: 0.9152
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 19/20 - loss: 0.6665 - acc: 0.8571 - val_loss: 0.5607 - val_acc: 0.9195
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 20/20 - loss: 0.6510 - acc: 0.8651 - val_loss: 0.5606 - val_acc: 0.9179
+Fase 1: restaurados los mejores pesos (val_loss=0.5596).
+Curvas guardadas en: A:\main\uni\Repositorio Tesis\Identificacion_automatica_de_las_lenguas_indigenas_Maya_Nahuatl_y_Zapoteco\Modelos\resultados\graficos\curvas_fase1_resnet18.png
+Descongelando layer4 de la base para fine-tuning...
+Trainable params: 8,460,164 / 11,242,948 total
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 1/10 - loss: 0.6463 - acc: 0.8721 - val_loss: 0.5411 - val_acc: 0.9217
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 2/10 - loss: 0.6139 - acc: 0.8885 - val_loss: 0.5229 - val_acc: 0.9310
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 3/10 - loss: 0.5846 - acc: 0.9108 - val_loss: 0.5104 - val_acc: 0.9381
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 4/10 - loss: 0.5629 - acc: 0.9230 - val_loss: 0.4917 - val_acc: 0.9496
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 5/10 - loss: 0.5392 - acc: 0.9392 - val_loss: 0.4833 - val_acc: 0.9524
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 6/10 - loss: 0.5205 - acc: 0.9473 - val_loss: 0.4782 - val_acc: 0.9595
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 7/10 - loss: 0.5086 - acc: 0.9556 - val_loss: 0.4765 - val_acc: 0.9584
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 8/10 - loss: 0.5009 - acc: 0.9598 - val_loss: 0.4731 - val_acc: 0.9639
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 9/10 - loss: 0.4920 - acc: 0.9646 - val_loss: 0.4656 - val_acc: 0.9644
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Epoch 10/10 - loss: 0.4886 - acc: 0.9650 - val_loss: 0.4645 - val_acc: 0.9644
+Fase 2: restaurados los mejores pesos (val_loss=0.4645).
+Curvas guardadas en: A:\main\uni\Repositorio Tesis\Identificacion_automatica_de_las_lenguas_indigenas_Maya_Nahuatl_y_Zapoteco\Modelos\resultados\graficos\curvas_fase2_resnet18.png
+Evaluación final sobre test...
+Usando dispositivo: privateuseone:0 (DirectML)
+Usando dispositivo: privateuseone:0 (DirectML)
+Accuracy: 0.5900 | Recall: 0.6312 | Precision: 0.4823 | F1: 0.5322
+              precision    recall  f1-score   support
+
+     espanol     0.5394    0.9618    0.6912       498
+        maya     0.6738    0.7470    0.7085       589
+     nahuatl     0.0779    0.0091    0.0163       660
+    zapoteco     0.6380    0.8070    0.7126       487
+
+    accuracy                         0.5900      2234
+   macro avg     0.4823    0.6312    0.5322      2234
+weighted avg     0.4600    0.5900    0.5010      2234
+
+Confusion matrix (test):
+[[479   6   2  11]
+ [ 55 440  58  36]
+ [302 176   6 176]
+ [ 52  31  11 393]]
+Matriz de confusión guardada en: A:\main\uni\Repositorio Tesis\Identificacion_automatica_de_las_lenguas_indigenas_Maya_Nahuatl_y_Zapoteco\Modelos\resultados\graficos\matriz_confusion_test_resnet18.png
+Model saved to A:\main\uni\Repositorio Tesis\Identificacion_automatica_de_las_lenguas_indigenas_Maya_Nahuatl_y_Zapoteco\Modelos\resultados\modelos finales\ResNet18.pth
+Train images (acumuladas con aumentado): 164,370
+Experiment logged to A:\main\uni\Repositorio Tesis\Identificacion_automatica_de_las_lenguas_indigenas_Maya_Nahuatl_y_Zapoteco\Modelos\resultados\log.csv
+  ID_Exp  ... Notes
+1   EXP1  ...   NaN
+2   EXP2  ...   NaN
+3   EXP3  ...   NaN
+4   EXP4  ...   NaN
+5   EXP5  ...      
+
+[5 rows x 14 columns]

@@ -50,7 +50,7 @@ MODELOS_DIR = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, MODELOS_DIR)
 
 from configuraciones import (
-    BATCH_SIZE, CSV_LOG_PATH, EPOCHS_PHASE1, EPOCHS_PHASE2, FINE_TUNE_LR,
+    BALANCE_MODE, BATCH_SIZE, CSV_LOG_PATH, EPOCHS_PHASE1, EPOCHS_PHASE2, FINE_TUNE_LR,
     FOLDER_PATH_LIST, HAS_SILENCE, HEAD_L2, IMG_SIZE, INITIAL_LR, LABEL_SMOOTHING,
     LANGUAGES, LOG_COLUMNS, MAX_IMAGES_PER_CLASS, MIN_LR, NUM_CLASSES,
     REDUCE_LR_FACTOR, REDUCE_LR_PATIENCE, SEED, SPLIT_SEED, TEST_DIR, TRAIN_DIR,
@@ -70,12 +70,11 @@ CONFUSION_MATRIX_PATH = os.path.join(
 )
 
 
-def compute_experiment_hash():
-    """Hash del experimento con el nombre del modelo de este script."""
-    image_amount = {lang: MAX_IMAGES_PER_CLASS for lang in LANGUAGES}
+def compute_experiment_hash(image_amount):
+    """Hash del experimento con el nombre del modelo y el balanceo real."""
     raw = (
         f"{LANGUAGES},{MODEL_NAME},{AUDIO_LENGTH},{image_amount}."
-        f"{compute_parameters()},{SPLIT_SEED},{HAS_SILENCE}"
+        f"{compute_parameters()},{SPLIT_SEED},{HAS_SILENCE},{BALANCE_MODE}"
     ).encode()
     return hashlib.md5(raw).hexdigest()
 
@@ -415,7 +414,7 @@ def save_model(model, test_metrics):
     print(f"Model saved to {MODEL_OUTPUT}")
 
 
-def log_experiment(test_metrics, image_amount):
+def log_experiment(test_metrics, image_amount, train_images):
     results_str = (
         f"Accuracy: {test_metrics['acc']:.4f} "
         f"Recall: {test_metrics['recall']:.4f} "
@@ -424,11 +423,13 @@ def log_experiment(test_metrics, image_amount):
     )
     new_exp = {
         'ID_Exp': f"EXP{len(pd.read_csv(CSV_LOG_PATH)) if os.path.exists(CSV_LOG_PATH) and os.path.getsize(CSV_LOG_PATH) > 0 else 0}",
-        'Hash': compute_experiment_hash(),
+        'Hash': compute_experiment_hash(image_amount),
         'Languages': LANGUAGES,
         'Model': MODEL_NAME,
         'Audio_Length': AUDIO_LENGTH,
         'Image_Amount': image_amount,
+        'Train_Images': train_images,
+        'Balance_Mode': BALANCE_MODE,
         'Parameters': compute_parameters(),
         'Results': results_str,
         'Split_Seed': SPLIT_SEED,
@@ -442,6 +443,7 @@ def log_experiment(test_metrics, image_amount):
         df_log = pd.DataFrame(columns=LOG_COLUMNS)
     df_log = pd.concat([df_log, pd.DataFrame([new_exp])], ignore_index=True)
     df_log.to_csv(CSV_LOG_PATH, index=False)
+    print(f"Train images (acumuladas con aumentado): {train_images:,}")
     print(f"Experiment logged to {CSV_LOG_PATH}")
     print(df_log.tail())
 
@@ -450,6 +452,7 @@ def main():
     print("Cargando splits...")
     image_amount = read_image_amount()
     train_loader, val_loader, test_loader = build_loaders()
+    train_images_per_epoch = len(train_loader.dataset)
 
     print("Construyendo ResNet-18...")
     model = build_model()
@@ -497,7 +500,9 @@ def main():
     )
 
     save_model(model, test_metrics)
-    log_experiment(test_metrics, image_amount)
+    epochs_run = len(history1['loss']) + len(history2['loss'])
+    train_images = train_images_per_epoch * epochs_run
+    log_experiment(test_metrics, image_amount, train_images)
 
 
 if __name__ == '__main__':
