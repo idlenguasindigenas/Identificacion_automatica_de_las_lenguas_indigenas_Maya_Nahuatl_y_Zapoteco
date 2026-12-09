@@ -11,7 +11,7 @@ Se replican los callbacks de la libreta:
   - ReduceLROnPlateau (factor 0.5, patience 4, min_lr 1e-7)
   - EarlyStopping (patience 8) restaurando los mejores pesos
 
-Requiere los splits generados por graficacion.py (CNN1/train, CNN1/validation).
+Requiere los splits generados por graficacion.py (Modelos/particiones/CNN1).
 
 Dispositivo detectado automáticamente:
   torch-directml (GPU AMD en Windows) -> CUDA/ROCm -> CPU.
@@ -21,12 +21,13 @@ para poder fijar las versiones de torch-directml/torch/torchvision sin
 contaminar el resto del proyecto.
 
 Ejecución:
-    & Modelos\entrenamiento\.venv\Scripts\python.exe Modelos\entrenamiento\entrenamiento.py
+    Modelos/entrenamiento/.venv/Scripts/python.exe Modelos/entrenamiento/entrenamiento_mobilenetv2.py
 """
 
 import json
 import os
 import random
+import hashlib
 import sys
 
 import numpy as np
@@ -51,12 +52,28 @@ sys.path.insert(0, MODELOS_DIR)
 from configuraciones import (
     BATCH_SIZE, CSV_LOG_PATH, EPOCHS_PHASE1, EPOCHS_PHASE2, FINE_TUNE_LR,
     FOLDER_PATH_LIST, HAS_SILENCE, HEAD_L2, IMG_SIZE, INITIAL_LR, LABEL_SMOOTHING,
-    LANGUAGES, LOG_COLUMNS, MIN_LR, MODEL_OUTPUT, NUM_CLASSES, PLOT_PHASE1_PATH,
-    PLOT_PHASE2_PATH, REDUCE_LR_FACTOR, REDUCE_LR_PATIENCE, SEED, SPLIT_SEED,
-    TEST_DIR, TRAIN_DIR, USED_MODEL, VAL_DIR, WARMUP_EPOCHS, AUDIO_LENGTH,
-    compute_experiment_hash, compute_parameters,
-    EARLY_STOP_PATIENCE,
+    LANGUAGES, LOG_COLUMNS, MIN_LR, NUM_CLASSES, REDUCE_LR_FACTOR,
+    REDUCE_LR_PATIENCE, SEED, SPLIT_SEED, TEST_DIR, TRAIN_DIR, VAL_DIR,
+    WARMUP_EPOCHS, AUDIO_LENGTH, compute_parameters,
+    EARLY_STOP_PATIENCE, RESULTADOS_DIR,
 )
+
+SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
+MODEL_NAME = 'MobileNetV2'
+MODEL_OUTPUT = os.path.join(RESULTADOS_DIR, 'modelos finales', 'MobileNetV2.pth')
+PLOT_PHASE1_PATH = os.path.join(RESULTADOS_DIR, 'graficos', 'curvas_fase1_mobilenetv2.png')
+PLOT_PHASE2_PATH = os.path.join(RESULTADOS_DIR, 'graficos', 'curvas_fase2_mobilenetv2.png')
+CONFUSION_MATRIX_PATH = os.path.join(RESULTADOS_DIR, 'graficos', 'matriz_confusion_test_mobilenetv2.png')
+
+
+def compute_experiment_hash():
+    from configuraciones import MAX_IMAGES_PER_CLASS
+    image_amount = {lang: MAX_IMAGES_PER_CLASS for lang in LANGUAGES}
+    raw = (
+        f"{LANGUAGES},{MODEL_NAME},{AUDIO_LENGTH},{image_amount}."
+        f"{compute_parameters()},{SPLIT_SEED},{HAS_SILENCE}"
+    ).encode()
+    return hashlib.md5(raw).hexdigest()
 
 
 # ============ SEMILLAS ============
@@ -116,7 +133,7 @@ def build_loaders():
     if not all(os.path.isdir(path) for path in (TRAIN_DIR, VAL_DIR, TEST_DIR)):
         raise FileNotFoundError(
             f"No se encontraron los splits en {TRAIN_DIR} / {VAL_DIR} / {TEST_DIR}. "
-            "Ejecuta primero: python creacion_dataset.py"
+            "Ejecuta primero: python Modelos/graficacion/graficacion.py"
         )
     transform = transforms.Compose([
         transforms.Resize(IMG_SIZE),
@@ -330,12 +347,14 @@ def save_curves(history, phase_name):
     ax2.legend()
     plt.tight_layout()
     out_path = PLOT_PHASE1_PATH if phase_name == 'Fase 1' else PLOT_PHASE2_PATH
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
     plt.savefig(out_path, dpi=150)
     plt.close(fig)
     print(f"Curvas guardadas en: {out_path}")
 
 
 def save_confusion_matrix(y_true, y_pred, plot_path):
+    os.makedirs(os.path.dirname(plot_path), exist_ok=True)
     cm = confusion_matrix(y_true, y_pred, labels=range(NUM_CLASSES))
     fig, ax = plt.subplots(figsize=(7, 6))
     im = ax.imshow(cm, interpolation='nearest', cmap=plt.cm.Blues)
@@ -360,11 +379,12 @@ def save_confusion_matrix(y_true, y_pred, plot_path):
 
 # ============ SALIDAS ============
 def save_model(model, test_metrics):
+    os.makedirs(os.path.dirname(MODEL_OUTPUT), exist_ok=True)
     payload = {
         'model_state_dict': {k: v.cpu() for k, v in model.state_dict().items()},
         'class_names': LANGUAGES,
         'image_size': IMG_SIZE,
-        'model': USED_MODEL,
+        'model': MODEL_NAME,
         'results': {
             'accuracy': test_metrics['acc'],
             'recall': test_metrics['recall'],
@@ -388,7 +408,7 @@ def log_experiment(test_metrics, image_amount):
         'ID_Exp': f"EXP{len(pd.read_csv(CSV_LOG_PATH)) if os.path.exists(CSV_LOG_PATH) and os.path.getsize(CSV_LOG_PATH) > 0 else 0}",
         'Hash': compute_experiment_hash(),
         'Languages': LANGUAGES,
-        'Model': USED_MODEL,
+        'Model': MODEL_NAME,
         'Audio_Length': AUDIO_LENGTH,
         'Image_Amount': image_amount,
         'Parameters': compute_parameters(),
@@ -454,10 +474,7 @@ def main():
 
     save_confusion_matrix(
         test_metrics['y_true'], test_metrics['y_pred'],
-        os.path.join(
-            os.path.dirname(os.path.abspath(__file__)),
-            'matriz_confusion_test.png',
-        ),
+CONFUSION_MATRIX_PATH,
     )
 
     save_model(model, test_metrics)

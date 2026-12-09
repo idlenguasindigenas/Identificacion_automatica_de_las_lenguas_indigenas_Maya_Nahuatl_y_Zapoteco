@@ -63,22 +63,15 @@ HEAD_L2 = 5e-4  # regularización l2 del Dense(128) de la cabeza (5e-4)
 
 # ============ FILTRO DE CALIDAD ============
 USE_CLEAN_FILTER = False
-CLEAN_CSV_PATH = os.path.join(BASE_DIR, 'helpers', 'audio_quality.csv')
+CLEAN_CSV_PATH = os.path.join(BASE_DIR, 'miscelaneo', 'audio_quality.csv')
 
 # ============ RUTAS DE AUDIO Y ESPECTROGRAMAS ============
-AUDIO_ROOT = os.path.join(BASE_DIR, 'Dataset', 'Audios v4')
+AUDIO_ROOT = os.path.join(BASE_DIR, 'audios', 'Audios v4')
 FIRST_FOLDER = os.path.join(AUDIO_ROOT, 'Maya')
 SECOND_FOLDER = os.path.join(AUDIO_ROOT, 'Nahuatl')
 THIRD_FOLDER = os.path.join(AUDIO_ROOT, 'Zapoteco')
 FORTH_FOLDER = os.path.join(AUDIO_ROOT, 'Espanol')
 FOLDER_PATH_LIST = [FIRST_FOLDER, SECOND_FOLDER, THIRD_FOLDER, FORTH_FOLDER]
-
-SPECTROGRAM_DIRS = [
-    os.path.join(BASE_DIR, 'spectrograms', 'Maya'),
-    os.path.join(BASE_DIR, 'spectrograms', 'Nahuatl'),
-    os.path.join(BASE_DIR, 'spectrograms', 'Zapoteco'),
-    os.path.join(BASE_DIR, 'spectrograms', 'Espanol'),
-]  # obsoletos tras la reescritura de graficacion.py (los espectrogramas van directo a CNN1).
 
 # ============ RECORTADO DE AUDIOS (trozado.py) ============
 AUDIOS_RAW_DIR = os.path.join(AUDIO_ROOT, 'audios')
@@ -88,17 +81,18 @@ VAD_TOP_DB = 44  # muy permisivo; igual que helpers/remove_silence.py
 MIN_VAD_RATIO = 0.05  # descarta solo ventanas casi silenciosas
 KEEP_PARTIAL_TAIL = False  # el sobrante < AUDIO_LENGTH se descarta
 
-WAV_SOURCE_DIRS = list(zip(FOLDER_PATH_LIST, SPECTROGRAM_DIRS))
-
 # ============ RUTAS DE SALIDA ============
-CSV_LOG_PATH = os.path.join(BASE_DIR, 'log.csv')
-SPLIT_BASE_DIR = os.path.join(BASE_DIR, 'CNN1')
+RESULTADOS_DIR = os.path.join(BASE_DIR, 'resultados')
+GRAFICOS_DIR = os.path.join(RESULTADOS_DIR, 'graficos')
+MODELOS_FINALES_DIR = os.path.join(RESULTADOS_DIR, 'modelos finales')
+CSV_LOG_PATH = os.path.join(RESULTADOS_DIR, 'log.csv')
+SPLIT_BASE_DIR = os.path.join(BASE_DIR, 'particiones', 'CNN1')
 TRAIN_DIR = os.path.join(SPLIT_BASE_DIR, 'train')
 VAL_DIR = os.path.join(SPLIT_BASE_DIR, 'validation')
 TEST_DIR = os.path.join(SPLIT_BASE_DIR, 'test')
-MODEL_OUTPUT = os.path.join(BASE_DIR, 'MobileNetV3_small.pth')
-PLOT_PHASE1_PATH = os.path.join(BASE_DIR, 'curvas_fase1_v3_small.png')
-PLOT_PHASE2_PATH = os.path.join(BASE_DIR, 'curvas_fase2_v3_small.png')
+MODEL_OUTPUT = os.path.join(MODELOS_FINALES_DIR, 'MobileNetV3_small.pth')
+PLOT_PHASE1_PATH = os.path.join(GRAFICOS_DIR, 'curvas_fase1_mobilenetv3_small.png')
+PLOT_PHASE2_PATH = os.path.join(GRAFICOS_DIR, 'curvas_fase2_mobilenetv3_small.png')
 
 # ============ LOG DEL EXPERIMENTO ============
 LOG_COLUMNS = [

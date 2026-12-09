@@ -12,7 +12,7 @@ Se replican los callbacks de la libreta:
   - ReduceLROnPlateau (factor 0.5, patience 4, min_lr 1e-7)
   - EarlyStopping (patience 8) restaurando los mejores pesos
 
-Requiere los splits generados por graficacion.py (CNN1/train, CNN1/validation).
+Requiere los splits generados por graficacion.py (Modelos/particiones/CNN1).
 
 Dispositivo detectado automáticamente:
   torch-directml (GPU AMD en Windows) -> CUDA/ROCm -> CPU.
@@ -22,7 +22,7 @@ para poder fijar las versiones de torch-directml/torch/torchvision sin
 contaminar el resto del proyecto.
 
 Ejecución:
-    & Modelos\entrenamiento\.venv\Scripts\python.exe Modelos\entrenamiento\entrenamiento_mobilenetv3.py
+    Modelos/entrenamiento/.venv/Scripts/python.exe Modelos/entrenamiento/entrenamiento_mobilenetv3.py
 """
 
 import hashlib
@@ -56,17 +56,18 @@ from configuraciones import (
     LANGUAGES, LOG_COLUMNS, MAX_IMAGES_PER_CLASS, MIN_LR, NUM_CLASSES,
     REDUCE_LR_FACTOR, REDUCE_LR_PATIENCE, SEED, SPLIT_SEED, TEST_DIR, TRAIN_DIR,
     VAL_DIR, WARMUP_EPOCHS, AUDIO_LENGTH, compute_parameters, EARLY_STOP_PATIENCE,
+    RESULTADOS_DIR,
 )
 
 SCRIPT_DIR = os.path.dirname(os.path.abspath(__file__))
 MODEL_NAME = 'MobileNetV3-Small'
 FEATURE_DIM = 576
 MOBILENET_WEIGHTS = models.MobileNet_V3_Small_Weights.IMAGENET1K_V1
-MODEL_OUTPUT = os.path.join(MODELOS_DIR, 'MobileNetV3_Small.pth')
-PLOT_PHASE1_PATH = os.path.join(MODELOS_DIR, 'curvas_fase1_mobilenetv3_small.png')
-PLOT_PHASE2_PATH = os.path.join(MODELOS_DIR, 'curvas_fase2_mobilenetv3_small.png')
+MODEL_OUTPUT = os.path.join(RESULTADOS_DIR, 'modelos finales', 'MobileNetV3_Small.pth')
+PLOT_PHASE1_PATH = os.path.join(RESULTADOS_DIR, 'graficos', 'curvas_fase1_mobilenetv3_small.png')
+PLOT_PHASE2_PATH = os.path.join(RESULTADOS_DIR, 'graficos', 'curvas_fase2_mobilenetv3_small.png')
 CONFUSION_MATRIX_PATH = os.path.join(
-    SCRIPT_DIR, 'matriz_confusion_test_mobilenetv3_small.png'
+    RESULTADOS_DIR, 'graficos', 'matriz_confusion_test_mobilenetv3_small.png'
 )
 
 
@@ -137,7 +138,7 @@ def build_loaders():
     if not all(os.path.isdir(path) for path in (TRAIN_DIR, VAL_DIR, TEST_DIR)):
         raise FileNotFoundError(
             f"No se encontraron los splits en {TRAIN_DIR} / {VAL_DIR} / {TEST_DIR}. "
-            "Ejecuta primero: python creacion_dataset.py"
+            "Ejecuta primero: python graficacion.py"
         )
     transform = transforms.Compose([
         transforms.Resize(IMG_SIZE),
@@ -351,12 +352,14 @@ def save_curves(history, phase_name):
     ax2.legend()
     plt.tight_layout()
     out_path = PLOT_PHASE1_PATH if phase_name == 'Fase 1' else PLOT_PHASE2_PATH
+    os.makedirs(os.path.dirname(out_path), exist_ok=True)
     plt.savefig(out_path, dpi=150)
     plt.close(fig)
     print(f"Curvas guardadas en: {out_path}")
 
 
 def save_confusion_matrix(y_true, y_pred, plot_path):
+    os.makedirs(os.path.dirname(plot_path), exist_ok=True)
     cm = confusion_matrix(y_true, y_pred, labels=range(NUM_CLASSES))
     fig, ax = plt.subplots(figsize=(7, 6))
     im = ax.imshow(cm, interpolation='nearest', cmap=plt.cm.Blues)
@@ -381,6 +384,7 @@ def save_confusion_matrix(y_true, y_pred, plot_path):
 
 # ============ SALIDAS ============
 def save_model(model, test_metrics):
+    os.makedirs(os.path.dirname(MODEL_OUTPUT), exist_ok=True)
     payload = {
         'model_state_dict': {k: v.cpu() for k, v in model.state_dict().items()},
         'class_names': LANGUAGES,
