@@ -1,8 +1,9 @@
 /Modelos/Dataset/
 /Modelos/__pycache__/
 /Modelos/spectrograms/
-/Modelos/CNN1/
+/Modelos/particiones/
 /Modelos/CNN1 (Audios v3)/
 /Modelos/entrenamiento/.venv/
 /Modelos/entrenamiento/__pycache__/
 /prototipos/HablaIA/android/.gradle/
+/Modelos/graficacion/
